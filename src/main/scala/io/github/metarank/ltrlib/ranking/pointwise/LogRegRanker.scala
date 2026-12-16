@@ -30,7 +30,7 @@ case class LogRegRanker(train: Dataset) extends Ranker[LogRegModel, RegressionOp
     for {
       group <- train.groups
     } {
-      cfor(group.labels.indices) { item =>
+      cfor(0 until group.labels.length) { item =>
         {
           y.setEntry(row, group.labels(item))
           cfor(0 until group.columns) { col => x.setEntry(row, col, group.getValue(item, col)) }

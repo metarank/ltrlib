@@ -51,9 +51,9 @@ object CSVInputFormat extends InputFormat {
     }
     items <- rows
       .map(row => parseRow(row, groupCol, labelCol, cols))
-      .partition(_.isLeft) match {
-      case (Nil, values)       => Right(values.flatMap(_.toOption))
-      case (Left(err) :: _, _) => Left(err)
+      .partitionMap(identity) match {
+      case (Nil, values) => Right(values)
+      case (err :: _, _) => Left(err)
     }
   } yield {
     items
