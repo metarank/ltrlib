@@ -94,14 +94,10 @@ object LightGBMBooster extends BoosterFactory[LGBMDataset, LightGBMBooster, Ligh
       }
     }
     if (lastBestIter > 0 && lastBestIter < it) {
-      // Saving only the first lastBestIter trees is the only way to truncate a LightGBM model
-      val truncated = model.saveModelToString(0, lastBestIter, FeatureImportanceType.SPLIT)
-      model.close()
       logger.info(s"keeping the model as of iteration $lastBestIter of $it")
-      LightGBMBooster(LGBMBooster.loadModelFromString(truncated))
-    } else {
-      LightGBMBooster(model)
+      (lastBestIter until it).foreach(_ => model.rollbackOneIter())
     }
+    LightGBMBooster(model)
   }
 
 }
